@@ -1,0 +1,172 @@
+<div class="index-stack">
+    <div class="card-stack">
+        <div class="card-back back-2"></div>
+        <div class="card-back back-1"></div>
+
+        <div class="card-content">
+            <slot />
+        </div>
+    </div>
+
+    <div class="deck-controls">
+        <button data-prev>Previous</button>
+        <span data-counter></span>
+        <button data-next>Next</button>
+    </div>
+</div>
+
+<script>
+    const stacks = document.querySelectorAll<HTMLElement>(".index-stack");
+    for (const stack of stacks) {
+        const cards = Array.from(stack.querySelectorAll<HTMLElement>(".index-card")); 
+        const counter = stack.querySelector<HTMLElement>("[data-counter]")!;
+        if(!cards.length) continue;
+
+        let index = 0;
+        let animating = false;
+        function update() {
+            cards.forEach((card, i) => { card.hidden = i !== index; });
+            counter.textContent = `${index + 1} / ${cards.length}`;
+        }
+
+        async function shift(direction: number) {
+            if(animating || cards.length < 2) return;
+            animating = true;
+
+            const oldCard = cards[index];
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if(!reducedMotion) {
+                await oldCard.animate([
+                    {
+                        transform: "translateX(0) rotate(0)",
+                        opacity: 1
+                    },
+                    {
+                        transform:
+                            `translateX(${-direction * 80}px)
+                             rotate(${-direction * 4}deg)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: 180,
+                    easing: "ease-in"
+                }).finished;
+            }
+
+            index = (index + direction + cards.length) % cards.length;
+
+            update();
+
+            if(!reducedMotion) {
+                await cards[index].animate([
+                    {
+                        transform:
+                            `translateX(${direction * 60}px)
+                             rotate(${direction * 3}deg)`,
+                        opacity: 0
+                    },
+                    {
+                        transform: "translateX(0) rotate(0)",
+                        opacity: 1
+                    }
+                ], {
+                    duration: 320,
+                    easing: "cubic-bezier(.2,.8,.2,1)"
+                }).finished;
+            }
+
+            animating = false;
+        }
+
+        stack.querySelector("[data-prev]")!
+            .addEventListener("click", () => shift(-1));
+
+        stack.querySelector("[data-next]")!
+            .addEventListener("click", () => shift(1));
+
+        update();
+    }
+</script>
+
+<style>
+    .index-stack {
+        margin: 32px 0 48px;
+    }
+
+    .card-stack {
+        position: relative;
+        margin: 0 12px 24px 0;
+        isolation: isolate;
+    }
+
+    .card-content {
+        position: relative;
+        z-index: 2;
+        padding: 28px;
+        background: var(--graph-paper);
+        border: var(--border);
+        border-radius: 5px 8px 4px 6px;
+    }
+
+    .card-back {
+        position: absolute;
+        inset: 0;
+        border: var(--border);
+        border-radius: 5px;
+        background: var(--paper);
+        pointer-events: none;
+    }
+
+    .back-1 {
+        transform: translate(6px, 7px) rotate(0.8deg);
+        background: #ded2e4;
+        z-index: 1;
+    }
+
+    .back-2 {
+        transform: translate(12px, 14px) rotate(1.5deg);
+        background: #cbb9d5;
+        z-index: 0;
+    }
+
+    .deck-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    button {
+        font-family: var(--font-label);
+        font-size: 20px;
+        color: var(--ink);
+        background: var(--graph-paper);
+        border: var(--border);
+        border-radius: 3px 5px 4px 3px;
+        padding: 8px 18px;
+        cursor: pointer;
+        transition: transform 100ms;
+    }
+
+    button:hover {
+        background: var(--primary);
+        color: var(--graph-paper);
+    }
+
+    button:active {
+        transform: translateY(2px);
+    }
+
+    [data-counter] {
+        font-family: var(--font-label);
+        font-size: 20px;
+    }
+
+    @media (max-width: 700px) {
+        .card-content {
+            padding: 16px;
+        }
+    }
+</style>

@@ -1,0 +1,44 @@
+{
+  "name": "poker",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "astro": "^7.4.14",
+    "d3": "^7.9.2",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/d3": "^7.4.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3"
+  },
+  "allowScripts": {
+    "d3@7.9.2": true,
+    "katex@0.19.1": true,
+    "katex@0.16.47": true,
+    "prettier@3.10.2": true,
+    "typescript@6.0.3": true,
+    "fsevents@2.3.3": true
+  }
+}

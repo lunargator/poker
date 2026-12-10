@@ -1,0 +1,48 @@
+{
+    "algorithm": "Regret Matching",
+    "collectRounds": 10,
+    "experiments": [
+        {
+            "filename": "et-tu-brute.csv",
+            "learn": true,
+            "name": "Et Tu, Brute?",
+            "strategy": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ]
+        },
+        {
+            "filename": "rock-only.csv",
+            "learn": false,
+            "name": "Rock Only",
+            "strategy": [
+                1.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "filename": "fixed-towards-scissors.csv",
+            "learn": false,
+            "name": "Fixed Towards Scissors",
+            "strategy": [
+                0.2,
+                0.3,
+                0.5
+            ]
+        },
+        {
+            "filename": "optimal.csv",
+            "learn": false,
+            "name": "Optimal",
+            "strategy": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ]
+        }
+    ],
+    "numRounds": 1000,
+    "seed": 1984
+}

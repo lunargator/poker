@@ -1,0 +1,78 @@
+---
+import type { StreamOptions } from "../lib/charts/stream";
+
+interface Props extends StreamOptions {
+    filename: string;
+}
+
+const { filename, ...options } = Astro.props;
+---
+
+<div
+    class="stream-graph"
+    data-filename={filename}
+    data-options={JSON.stringify(options)}
+></div>
+
+<script>
+    import * as d3 from "d3";
+    import {
+        drawStreamGraph,
+        type DataRow,
+        type StreamOptions
+    } from "../lib/charts/stream";
+
+    const containers = document.querySelectorAll<HTMLElement>(".stream-graph");
+    for(const con of containers) {
+        const filename = con.dataset.filename!;
+        const options: StreamOptions = JSON.parse(con.dataset.options!);
+        try {
+            const data = await d3.csv(filename, row => {
+                const result: DataRow = {};
+                const keys = [options.xKey, ...options.series.map(s => s.key)];
+                for(const k of keys) result[k] = row[k] == null || row[k].trim() === "" ? NaN : Number(row[k]);
+                return result;
+            });
+
+            drawStreamGraph(con, data, options);
+        } catch (error) {
+            con.textContent = "Error loading graph.";
+            console.error(error);
+        }
+    }
+</script>
+
+<style>
+    .stream-graph {
+        width: 100%;
+        background: var(--paper);
+        border: var(--border);
+        border-radius: 12px; 
+        padding: 12px; 
+    }
+
+    .stream-graph :global(.stream-legend) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        column-gap: 24px;
+        row-gap: 12px;
+        margin: 16px 0 4px;
+        font-family: var(--font-label);
+        font-size: 18px;
+    }
+
+    .stream-graph :global(.stream-legend-item) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .stream-graph :global(.stream-legend-swatch) {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--ink);
+        border-radius: 2px; 
+    }
+</style>

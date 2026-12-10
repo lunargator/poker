@@ -1,0 +1,146 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import IndexStack from "../../components/IndexStack.astro";
+import StreamGraph from "../../components/StreamGraph.astro";
+
+const base = "/data/cfr-basics/rps/";
+
+const currentSeries = [
+    { key: "rock", label: "Rock" },
+    { key: "paper", label: "Paper" },
+    { key: "scissors", label: "Scissors" }
+];
+
+const averageSeries = currentSeries.map(s => ({ ...s, key: "avg_" + s.key }));
+
+const cards = [
+    {
+        name: "Rock Stan",
+        filename: "rock-only.csv",
+        opponent: "100% rock",
+        question:
+            "What happens when the opponent goes all-in on rock?",
+        observation:
+            "Pretty quickly, the best strategy became to only play paper."
+    },
+    {
+        name: "Fixed Towards Scissors",
+        filename: "fixed-towards-scissors.csv",
+        opponent: "20% rock, 30% paper, 50% scissors",
+        question:
+            "What happens when the opponent is still non-adaptive but still random?",
+        observation:
+            "At the beginning, scissors looked like the best strategy due to small sample bias. " +
+            "However, when the opponent played more paper and scissors, the best strategy became to only throw rock. "
+    },
+    {
+        name: "Optimal",
+        filename: "optimal.csv",
+        opponent: "Random",
+        question:
+            "What happens when the opponent acts randomly?",
+        observation:
+            "When the opponent plays randomly, there is nothing to exploit. In fact, your moves don't impact your chances at all! :("
+            
+    },
+    {
+        name: "Et Tu, Brute?",
+        filename: "et-tu-brute.csv",
+        opponent: "Yourself",
+        question:
+            "What happens when the opponent is you?",
+        observation:
+            "Every time you think you get an edge on yourself, you realize you need to change direction and welp... " +
+            "your clone saw that coming."
+    }
+];
+---
+
+<Layout>
+    <main>
+        <h1>Rock, Paper, Scissors</h1>
+
+        <p>What happens when we use Regret Matching on Rock, Paper, Scissors?</p>
+
+        <IndexStack>
+            {cards.map((card, i) => (
+                <article class="index-card" hidden={i !== 0}>
+                    <h2>Opponent: {card.opponent}</h2>
+                    <p class="opponent">{card.name}</p>
+                    <p>{card.question}</p>
+
+                    <div class="charts">
+                        <div>
+                            <h3>Current Strategy</h3>
+                            <StreamGraph
+                                filename={base + card.filename}
+                                xKey="iteration"
+                                xScale="log"
+                                xLabel="Iteration"
+                                series={currentSeries}
+                                normalize={true}
+                            />
+                        </div>
+
+                        <div>
+                            <h3>Average Strategy</h3>
+
+                            <StreamGraph
+                                filename={base + card.filename}
+                                xKey="iteration"
+                                xScale="log"
+                                xLabel="Iteration"
+                                series={averageSeries}
+                                normalize={true}
+                            />
+                        </div>
+                    </div>
+
+                    <div class="observation">
+                        <p>{card.observation}</p>
+                    </div>
+                </article>
+            ))}
+        </IndexStack>
+    </main>
+</Layout>
+
+<style>
+    .index-card h2 {
+        margin: 8px 0;
+        padding: 0;
+        border: none;
+    }
+
+    .opponent {
+        color: var(--muted);
+        margin-bottom: 20px;
+    }
+
+    .charts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin: 28px 0;
+    }
+
+    .charts h3 {
+        text-align: center;
+        margin: 0 0 12px;
+    }
+
+    .observation {
+        border-top: 2px solid var(--ink);
+        padding-top: 20px;
+    }
+
+    .observation p {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 700px) {
+        .charts {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
