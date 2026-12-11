@@ -49,10 +49,17 @@ const { filename } = Astro.props;
 
     .elo-plot {
         position: relative;
+        min-width: 0;
         background: var(--paper);
         border: var(--border);
         border-radius: 12px;
         padding: 12px;
+    }
+
+    .elo-plot :global(svg) {
+        display: block;
+        width: 100%;
+        height: auto;
     }
 
     .elo-plot :global(.elo-empty) {

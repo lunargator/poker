@@ -36,6 +36,7 @@ export function drawEloRanking(container: HTMLElement, rows: EloRecord[]) {
     const svg = root.append("svg")
         .attr("viewBox", `0 0 ${width} ${height}`)
         .attr("width", "100%")
+        .attr("height", "auto")
         .style("display", "block")
         .style("overflow", "visible");
 

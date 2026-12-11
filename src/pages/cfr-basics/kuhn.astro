@@ -24,11 +24,11 @@ import EloRanking from "../../components/EloRanking.astro";
                 <p>dcfr (discounting): cares more about the present than the past.</p>
 
                 <div class="charts">
-                    <div>
+                    <div class="chart-payoff">
                         <h3>Expected payoff</h3>
                         <RoundRobinPayoffMatrix filename="/data/cfr-basics/kuhn/round-robin.csv" />
                     </div>
-                    <div>
+                    <div class="chart-elo">
                         <h3>Elo Rankings</h3>
                         <EloRanking filename="/data/cfr-basics/kuhn/elo.csv" />
                     </div>
@@ -72,30 +72,37 @@ import EloRanking from "../../components/EloRanking.astro";
     .charts {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        grid-template-areas:
+            "pay-title elo-title"
+            "pay-lead elo-lead"
+            "pay-plot elo-plot";
         column-gap: 24px;
         row-gap: 12px;
         margin: 28px 0;
     }
 
-    .charts > div {
-        display: grid;
-        grid-row: span 3;
-        grid-template-rows: subgrid;
-        min-width: 0;
-    }
-
+    .chart-payoff,
+    .chart-elo,
     .charts :global(.payoff-matrix),
     .charts :global(.elo-ranking) {
-        display: grid;
-        grid-row: span 2;
-        grid-template-rows: subgrid;
-        min-width: 0;
+        display: contents;
     }
 
-    .charts :global(.matrix-lead),
-    .charts :global(.elo-note) {
+    .chart-payoff > h3 { grid-area: pay-title; }
+    .chart-elo > h3 { grid-area: elo-title; }
+
+    .charts :global(.matrix-lead) {
+        grid-area: pay-lead;
         align-self: end;
     }
+
+    .charts :global(.elo-note) {
+        grid-area: elo-lead;
+        align-self: end;
+    }
+
+    .charts :global(.matrix-plot) { grid-area: pay-plot; }
+    .charts :global(.elo-plot) { grid-area: elo-plot; }
 
     .charts h3 {
         text-align: center;
@@ -114,16 +121,16 @@ import EloRanking from "../../components/EloRanking.astro";
     @media (max-width: 700px) {
         .charts {
             grid-template-columns: 1fr;
+            grid-template-areas:
+                "pay-title"
+                "pay-lead"
+                "pay-plot"
+                "elo-title"
+                "elo-lead"
+                "elo-plot";
         }
 
-        .charts > div,
-        .charts :global(.payoff-matrix),
-        .charts :global(.elo-ranking) {
-            display: block;
-            grid-row: auto;
-        }
-
-        .charts > div + div {
+        .chart-elo > h3 {
             margin-top: 28px;
         }
     }
