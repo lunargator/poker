@@ -72,37 +72,26 @@ import EloRanking from "../../components/EloRanking.astro";
     .charts {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        grid-template-areas:
-            "pay-title elo-title"
-            "pay-lead elo-lead"
-            "pay-plot elo-plot";
         column-gap: 24px;
-        row-gap: 12px;
+        align-items: start;
         margin: 28px 0;
     }
 
     .chart-payoff,
-    .chart-elo,
+    .chart-elo {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
     .charts :global(.payoff-matrix),
     .charts :global(.elo-ranking) {
-        display: contents;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
     }
-
-    .chart-payoff > h3 { grid-area: pay-title; }
-    .chart-elo > h3 { grid-area: elo-title; }
-
-    .charts :global(.matrix-lead) {
-        grid-area: pay-lead;
-        align-self: end;
-    }
-
-    .charts :global(.elo-note) {
-        grid-area: elo-lead;
-        align-self: end;
-    }
-
-    .charts :global(.matrix-plot) { grid-area: pay-plot; }
-    .charts :global(.elo-plot) { grid-area: elo-plot; }
 
     .charts h3 {
         text-align: center;
@@ -121,17 +110,7 @@ import EloRanking from "../../components/EloRanking.astro";
     @media (max-width: 700px) {
         .charts {
             grid-template-columns: 1fr;
-            grid-template-areas:
-                "pay-title"
-                "pay-lead"
-                "pay-plot"
-                "elo-title"
-                "elo-lead"
-                "elo-plot";
-        }
-
-        .chart-elo > h3 {
-            margin-top: 28px;
+            row-gap: 28px;
         }
     }
 </style>

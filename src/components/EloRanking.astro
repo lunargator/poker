@@ -7,7 +7,10 @@ const { filename } = Astro.props;
 ---
 
 <div class="elo-ranking" data-filename={filename}>
-    <p class="elo-note">Your standard elo system...</p>
+    <div class="elo-lead">
+        <div class="elo-spacer" aria-hidden="true"></div>
+        <p class="elo-note">Your standard elo system...</p>
+    </div>
     <div class="elo-plot"></div>
 </div>
 
@@ -38,6 +41,17 @@ const { filename } = Astro.props;
 <style>
     .elo-ranking {
         margin: 0;
+    }
+
+    .elo-lead {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .elo-spacer {
+        height: 51px;
+        margin-bottom: 12px;
     }
 
     .elo-note {
@@ -84,5 +98,11 @@ const { filename } = Astro.props;
 
     .elo-plot :global(.elo-tip-name) {
         font-size: 18px;
+    }
+
+    @media (max-width: 700px) {
+        .elo-spacer {
+            display: none;
+        }
     }
 </style>

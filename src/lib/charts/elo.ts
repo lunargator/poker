@@ -35,10 +35,12 @@ export function drawEloRanking(container: HTMLElement, rows: EloRecord[]) {
 
     const svg = root.append("svg")
         .attr("viewBox", `0 0 ${width} ${height}`)
-        .attr("width", "100%")
-        .attr("height", "auto")
+        .attr("width", width)
+        .attr("height", height)
         .style("display", "block")
-        .style("overflow", "visible");
+        .style("width", "100%")
+        .style("height", "auto")
+        .style("aspect-ratio", `${width} / ${height}`);
 
     const x = d3.scaleLinear()
         .domain(domain)
