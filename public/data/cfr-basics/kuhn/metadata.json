@@ -1,0 +1,11 @@
+{
+    "files": {
+        "convergence": "convergence.csv",
+        "matchups": "matchups.csv",
+        "strategies": "strategies.csv"
+    },
+    "game": "Kuhn Poker",
+    "numCards": 3,
+    "numPlayers": 2,
+    "seed": 1984
+}

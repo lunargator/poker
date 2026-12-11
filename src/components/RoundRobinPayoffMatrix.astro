@@ -1,0 +1,140 @@
+---
+interface Props {
+    filename: string;
+}
+
+const { filename } = Astro.props;
+---
+
+<div class="payoff-matrix" data-filename={filename}>
+    <div class="matrix-lead">
+        <div class="matrix-controls">
+            <button type="button" data-mode="positional" aria-pressed="true">Player 0</button>
+            <button type="button" data-mode="seat" aria-pressed="false">Averaged</button>
+        </div>
+        <p class="matrix-note"></p>
+    </div>
+    <div class="matrix-plot"></div>
+</div>
+
+<script>
+    import * as d3 from "d3";
+    import {
+        drawPayoffMatrix,
+        type PayoffMode,
+        type PayoffRecord
+    } from "../lib/charts/matrix";
+
+    const graphs = document.querySelectorAll<HTMLElement>(".payoff-matrix");
+    for(const graph of graphs) {
+        const filename = graph.dataset.filename!;
+        const plot = graph.querySelector<HTMLElement>(".matrix-plot")!;
+        const note = graph.querySelector<HTMLElement>(".matrix-note")!;
+        const buttons = [...graph.querySelectorAll<HTMLButtonElement>("[data-mode]")];
+        let mode: PayoffMode = "positional";
+
+        const notes: Record<PayoffMode, string> = {
+            positional: "Expected Payoff when player 0 goes first.",
+            seat: "Expected Payoff averaged between going first and second."
+        };
+
+        const paint = (rows: PayoffRecord[]) => {
+            note.textContent = notes[mode];
+            for(const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+            drawPayoffMatrix(plot, rows, { mode });
+        };
+
+        try {
+            const rows = await d3.csv(filename, row => {
+                const payoff = Number(row.expected_payoff);
+                const result: PayoffRecord = {
+                    algo0: (row.algo0 ?? "").trim(),
+                    algo1: (row.algo1 ?? "").trim(),
+                    payoff: Number.isFinite(payoff) ? payoff : null
+                };
+                return result;
+            });
+            paint(rows);
+
+            for(const button of buttons) {
+                button.addEventListener("click", () => {
+                    const next = button.dataset.mode;
+                    if((next !== "positional" && next !== "seat") || next === mode) return;
+                    mode = next;
+                    paint(rows);
+                });
+            }
+        } catch(error) {
+            plot.textContent = "Error loading graph.";
+            console.error(error);
+        }
+    }
+</script>
+
+<style>
+    .payoff-matrix {
+        margin: 0;
+    }
+
+    .matrix-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .matrix-controls button {
+        font-family: var(--font-label);
+        font-size: 20px;
+        color: var(--ink);
+        background: var(--graph-paper);
+        border: var(--border);
+        border-radius: 3px 5px 4px 3px;
+        padding: 8px 18px;
+        cursor: pointer;
+    }
+
+    .matrix-controls button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--graph-paper);
+    }
+
+    .matrix-note {
+        margin: 0;
+        color: var(--muted);
+        font-family: var(--font-label);
+        font-size: 18px;
+    }
+
+    .matrix-plot {
+        position: relative;
+        background: var(--paper);
+        border: var(--border);
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .matrix-plot :global(.matrix-empty) {
+        margin: 12px;
+        color: var(--muted);
+        font-family: var(--font-label);
+    }
+
+    .matrix-plot :global(.matrix-tooltip) {
+        position: fixed;
+        z-index: 5;
+        pointer-events: none;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: var(--ink);
+        font-family: var(--font-label);
+        font-size: 16px;
+        line-height: 1.3;
+    }
+
+    .matrix-plot :global(.matrix-tip-name) {
+        font-size: 18px;
+    }
+</style>

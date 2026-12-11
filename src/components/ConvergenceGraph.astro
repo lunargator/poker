@@ -1,0 +1,177 @@
+---
+interface Props {
+    filename: string;
+}
+
+const { filename } = Astro.props;
+---
+
+<div class="convergence-graph" data-filename={filename}>
+    <div class="convergence-controls">
+        <button type="button" data-x="round" aria-pressed="true">Rounds</button>
+        <button type="button" data-x="time" aria-pressed="false">Time</button>
+    </div>
+    <div class="convergence-plot"></div>
+</div>
+
+<script>
+    import * as d3 from "d3";
+    import {
+        drawConvergenceGraph,
+        type ConvergenceX,
+        type ExploitRow
+    } from "../lib/charts/convergence";
+
+    const graphs = document.querySelectorAll<HTMLElement>(".convergence-graph");
+    for(const graph of graphs) {
+        const filename = graph.dataset.filename!;
+        const plot = graph.querySelector<HTMLElement>(".convergence-plot")!;
+        const buttons = [...graph.querySelectorAll<HTMLButtonElement>("[data-x]")];
+        const hidden = new Set<string>();
+        let xMode: ConvergenceX = "round";
+
+        const paint = (rows: ExploitRow[]) => {
+            for(const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.x === xMode));
+            drawConvergenceGraph(plot, rows, {
+                xMode,
+                hidden,
+                onToggle(algorithm) {
+                    if(hidden.has(algorithm)) hidden.delete(algorithm);
+                    else hidden.add(algorithm);
+                    paint(rows);
+                }
+            });
+        };
+
+        try {
+            const rows = await d3.csv(filename, row => {
+                const result: ExploitRow = {
+                    algorithm: (row.algorithm ?? "").trim(),
+                    round: Number(row.round),
+                    dt: Number(row.dt),
+                    exploitability: Number(row.exploitability)
+                };
+                return result;
+            });
+            const recorded = rows.filter(row => row.algorithm.length > 0);
+            paint(recorded);
+
+            for(const button of buttons) {
+                button.addEventListener("click", () => {
+                    const next = button.dataset.x;
+                    if((next !== "round" && next !== "time") || next === xMode) return;
+                    xMode = next;
+                    paint(recorded);
+                });
+            }
+        } catch(error) {
+            plot.textContent = "Error loading graph.";
+            console.error(error);
+        }
+    }
+</script>
+
+<style>
+    .convergence-graph {
+        margin: 28px 0 40px;
+    }
+
+    .convergence-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .convergence-controls button {
+        font-family: var(--font-label);
+        font-size: 20px;
+        color: var(--ink);
+        background: var(--graph-paper);
+        border: var(--border);
+        border-radius: 3px 5px 4px 3px;
+        padding: 8px 18px;
+        cursor: pointer;
+    }
+
+    .convergence-controls button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--graph-paper);
+    }
+
+    .convergence-plot {
+        position: relative;
+        background: var(--paper);
+        border: var(--border);
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .convergence-plot :global(.convergence-warnings) {
+        margin: 4px 8px 12px;
+    }
+
+    .convergence-plot :global(.convergence-warnings p) {
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-family: var(--font-label);
+        font-size: 18px;
+    }
+
+    .convergence-plot :global(.convergence-legend) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        column-gap: 24px;
+        row-gap: 12px;
+        margin: 16px 0 4px;
+        font-family: var(--font-label);
+        font-size: 18px;
+    }
+
+    .convergence-plot :global(.convergence-legend-item) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        color: var(--ink);
+        background: transparent;
+        border: none;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .convergence-plot :global(.convergence-legend-item.is-off) {
+        opacity: 0.4;
+    }
+
+    .convergence-plot :global(.convergence-legend-swatch) {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--ink);
+        border-radius: 2px;
+    }
+
+    .convergence-plot :global(.convergence-tooltip) {
+        position: fixed;
+        z-index: 5;
+        pointer-events: none;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: var(--ink);
+        font-family: var(--font-label);
+        font-size: 16px;
+        line-height: 1.3;
+    }
+
+    .convergence-plot :global(.convergence-tip-algo + .convergence-tip-algo) {
+        margin-top: 8px;
+    }
+
+    .convergence-plot :global(.convergence-tip-name) {
+        font-size: 18px;
+    }
+</style>

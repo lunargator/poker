@@ -1,0 +1,81 @@
+---
+interface Props {
+    filename: string;
+}
+
+const { filename } = Astro.props;
+---
+
+<div class="elo-ranking" data-filename={filename}>
+    <p class="elo-note">Your standard elo system...</p>
+    <div class="elo-plot"></div>
+</div>
+
+<script>
+    import * as d3 from "d3";
+    import { drawEloRanking, type EloRecord } from "../lib/charts/elo";
+
+    const graphs = document.querySelectorAll<HTMLElement>(".elo-ranking");
+    for(const graph of graphs) {
+        const filename = graph.dataset.filename!;
+        const plot = graph.querySelector<HTMLElement>(".elo-plot")!;
+        try {
+            const rows = await d3.csv(filename, row => {
+                const result: EloRecord = {
+                    algo: (row.algo ?? "").trim(),
+                    elo: Number(row.elo)
+                };
+                return result;
+            });
+            drawEloRanking(plot, rows);
+        } catch(error) {
+            plot.textContent = "Error loading graph.";
+            console.error(error);
+        }
+    }
+</script>
+
+<style>
+    .elo-ranking {
+        margin: 0;
+    }
+
+    .elo-note {
+        margin: 0;
+        color: var(--muted);
+        font-family: var(--font-label);
+        font-size: 18px;
+    }
+
+    .elo-plot {
+        position: relative;
+        background: var(--paper);
+        border: var(--border);
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .elo-plot :global(.elo-empty) {
+        margin: 12px;
+        color: var(--muted);
+        font-family: var(--font-label);
+    }
+
+    .elo-plot :global(.elo-tooltip) {
+        position: fixed;
+        z-index: 5;
+        pointer-events: none;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: var(--ink);
+        font-family: var(--font-label);
+        font-size: 16px;
+        line-height: 1.3;
+    }
+
+    .elo-plot :global(.elo-tip-name) {
+        font-size: 18px;
+    }
+</style>

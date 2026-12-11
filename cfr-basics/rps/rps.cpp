@@ -1,4 +1,4 @@
-#include "../include.hpp"
+#include "../../include.hpp"
 #include "rps_strategy.hpp"
 
 const int numRounds = 1'000; 
